@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123b62">
+  <meta name="description" content="Educational hematology laboratory analysis app">
+  <title>HematoLab AI | Hematology Laboratory</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand-mark">H</div>
+  <div><h1>HematoLab AI</h1><p>Hematology Laboratory Analysis System</p></div>
+</header>
+
+<main class="container">
+  <section class="notice"><strong>Educational prototype:</strong> Results are rule-based guidance, not a validated AI diagnosis. Always verify with laboratory reference intervals, smear findings and a qualified clinician.</section>
+
+  <nav class="tabs" aria-label="App sections">
+    <button class="tab active" data-target="analysis">CBC Analysis</button>
+    <button class="tab" data-target="ocr">Report OCR</button>
+    <button class="tab" data-target="history">History</button>
+  </nav>
+
+  <section id="analysis" class="panel active">
+    <h2>Patient details</h2>
+    <div class="grid two">
+      <label>Patient name<input id="patientName" placeholder="Enter patient name"></label>
+      <label>Patient ID<input id="patientId" placeholder="Enter patient ID"></label>
+      <label>Age (years)<input id="age" type="number" min="0" placeholder="Age"></label>
+      <label>Sex<select id="sex"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></label>
+    </div>
+
+    <h2>Complete blood count (CBC)</h2>
+    <p class="hint">Enter values from the laboratory report. Units are shown beside each test.</p>
+    <div class="grid three">
+      <label>Haemoglobin (g/dL)<input id="hb" type="number" step="0.1" placeholder="e.g. 12.5"></label>
+      <label>RBC count (×10⁶/µL)<input id="rbc" type="number" step="0.01" placeholder="e.g. 4.5"></label>
+      <label>Haematocrit / PCV (%)<input id="hct" type="number" step="0.1" placeholder="e.g. 40"></label>
+      <label>MCV (fL)<input id="mcv" type="number" step="0.1" placeholder="e.g. 85"></label>
+      <label>MCH (pg)<input id="mch" type="number" step="0.1" placeholder="e.g. 28"></label>
+      <label>MCHC (g/dL)<input id="mchc" type="number" step="0.1" placeholder="e.g. 33"></label>
+      <label>RDW (%)<input id="rdw" type="number" step="0.1" placeholder="e.g. 13"></label>
+      <label>Total WBC (cells/µL)<input id="wbc" type="number" step="100" placeholder="e.g. 7000"></label>
+      <label>Platelets (cells/µL)<input id="platelets" type="number" step="1000" placeholder="e.g. 250000"></label>
+    </div>
+
+    <h2>WBC differential (%)</h2>
+    <div class="grid three">
+      <label>Neutrophils<input id="neut" type="number" step="0.1" placeholder="60"></label>
+      <label>Lymphocytes<input id="lymph" type="number" step="0.1" placeholder="30"></label>
+      <label>Monocytes<input id="mono" type="number" step="0.1" placeholder="6"></label>
+      <label>Eosinophils<input id="eos" type="number" step="0.1" placeholder="3"></label>
+      <label>Basophils<input id="baso" type="number" step="0.1" placeholder="1"></label>
+      <label>MPV (fL)<input id="mpv" type="number" step="0.1" placeholder="10"></label>
+    </div>
+
+    <h2>Additional tests and smear</h2>
+    <div class="grid two">
+      <label>ESR (mm/hr)<input id="esr" type="number" step="1" placeholder="Optional"></label>
+      <label>Reticulocyte count (%)<input id="retic" type="number" step="0.1" placeholder="Optional"></label>
+      <label>PT (seconds)<input id="pt" type="number" step="0.1" placeholder="Optional"></label>
+      <label>INR<input id="inr" type="number" step="0.01" placeholder="Optional"></label>
+      <label>aPTT (seconds)<input id="aptt" type="number" step="0.1" placeholder="Optional"></label>
+      <label>Peripheral smear findings<textarea id="smear" rows="2" placeholder="Enter observed morphology"></textarea></label>
+    </div>
+    <div class="actions">
+      <button id="analyzeBtn" class="primary">Analyze CBC</button>
+      <button id="saveBtn" class="secondary" disabled>Save to history</button>
+      <button id="pdfBtn" class="secondary" disabled>Download PDF</button>
+      <button id="resetBtn" class="light">Clear form</button>
+    </div>
+    <div id="results" class="results" aria-live="polite"><p class="hint">Enter CBC values and select Analyze CBC to view the educational interpretation.</p></div>
+    <div class="chart-wrap"><canvas id="cbcChart"></canvas></div>
+  </section>
+
+  <section id="ocr" class="panel">
+    <h2>Upload laboratory report</h2>
+    <p class="hint">Upload a clear image of a CBC report. OCR extracts text only; check every value and enter it manually in the CBC form.</p>
+    <label class="upload">Choose report image<input id="reportImage" type="file" accept="image/*"></label>
+    <button id="ocrBtn" class="primary" disabled>Extract text (OCR)</button>
+    <p id="ocrStatus" class="hint" aria-live="polite"></p>
+    <textarea id="ocrText" rows="12" placeholder="Extracted report text will appear here..."></textarea>
+  </section>
+
+  <section id="history" class="panel">
+    <h2>Saved patient reports</h2>
+    <p class="hint">Reports are stored only in this browser on this device.</p>
+    <div id="historyList"><p class="hint">No saved reports yet.</p></div>
+    <button id="clearHistoryBtn" class="danger">Delete all local history</button>
+  </section>
+</main>
+
+<footer>HematoLab AI • Student / educational project • Not for clinical decision-making</footer>
+<script src="script.js"></script>
+</body>
+</html>
